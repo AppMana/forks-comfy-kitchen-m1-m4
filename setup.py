@@ -687,6 +687,14 @@ def setup_cuda_extension() -> CMakeExtension | None:
 def get_extensions() -> list[setuptools.Extension]:
     extensions = []
 
+    # macOS has neither CUDA nor ROCm; the mps backend is pure Python (mlx
+    # compiles its Metal kernels at runtime), so build no native extensions.
+    if platform.system() == "Darwin":
+        print("\n" + "=" * 80)
+        print("macOS build: no native extensions (backends: mps, eager, triton)")
+        print("=" * 80 + "\n")
+        return extensions
+
     if not BUILD_NO_CUDA:
         try:
             cuda_ext = setup_cuda_extension()
