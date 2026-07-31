@@ -233,11 +233,13 @@ class TensorWiseINT8Layout(QuantizedLayout):
 
     @classmethod
     def supports_fast_matmul(cls) -> bool:
-        """Check if fast INT8 matmul is available."""
+        """Check if fast INT8 matmul is available (CUDA IMMA or the mps backend)."""
         capability = get_cuda_capability()
-        if capability is None:
-            return False
-        return capability >= cls.MIN_SM_VERSION
+        if capability is not None:
+            return capability >= cls.MIN_SM_VERSION
+        from comfy_kitchen.registry import registry
+
+        return registry.is_available("mps")
 
 
 # =============================================================================
