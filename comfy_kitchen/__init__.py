@@ -34,6 +34,17 @@ if getattr(torch.version, "hip", None):
 else:
     registry.mark_unavailable("hip", "PyTorch ROCm/HIP runtime not available")
 
+# The MPS backend registers only on macOS with torch-MPS and mlx present; it
+# implements the int8/ConvRot path that torch-MPS lacks (aten::_int_mm is
+# unimplemented on MPS, so eager would fall back to a far slower CPU path).
+if torch.backends.mps.is_available():
+    from .backends import mps as _mps_backend  # noqa: F401
+
+    if registry.is_available("mps"):
+        registry.set_priority(["cuda", "triton", "mps", "eager"])
+else:
+    registry.mark_unavailable("mps", "torch MPS not available")
+
 __all__ = [
     # Normalization
     "adaln",

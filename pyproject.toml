@@ -37,6 +37,9 @@ Homepage = "https://github.com/Comfy-Org/comfy-kitchen"
 cublas = [
     "nvidia-cublas>=13.0.0",
 ]
+mps = [
+    "mlx>=0.30.0; sys_platform == 'darwin'",
+]
 dev = [
     "pytest>=7.0.0",
     "pytest-benchmark>=4.0.0",
