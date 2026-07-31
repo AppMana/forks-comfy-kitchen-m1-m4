@@ -37,6 +37,18 @@ requires_cuda_backend = pytest.mark.skipif(
 )
 
 
+@pytest.fixture(autouse=True)
+def _restore_registry_priority():
+    """Tests that call set_backend_priority (e.g. test_backend_priority's
+    hard-coded ["cuda","triton","eager"]) would otherwise evict hip/mps from
+    dispatch for the rest of the session."""
+    from comfy_kitchen.registry import registry
+
+    saved = list(registry._priority)
+    yield
+    registry._priority = saved
+
+
 @pytest.fixture(scope="session")
 def cuda_available():
     return torch.cuda.is_available()
